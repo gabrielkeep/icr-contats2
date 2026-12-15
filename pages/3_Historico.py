@@ -4,11 +4,14 @@ import streamlit as st
 
 from auth import check_password
 from sheets import (
+    add_days,
     connect,
     escape_formula,
     find_next_row,
     gerar_id_safe,
     get_dropdown_options,
+    lookup_nome_contato,
+    update_contato_cell,
     write_cell,
 )
 from utils import (
@@ -87,6 +90,16 @@ with st.form("form_historico", clear_on_submit=True):
             for campo, valor in valores.items():
                 col_letra = HISTORICO_COLS[campo]
                 write_cell(sheet, next_row, col_letra, valor)
+
+            cid = parse_option(id_contato)
+            nome = lookup_nome_contato(spreadsheet, cid)
+            write_cell(sheet, next_row, "D", nome)
+
+            if cid:
+                data_fmt = data_contato.strftime("%d/%m/%Y")
+                update_contato_cell(spreadsheet, cid, "L", data_fmt)
+                dt_indicada = add_days(data_fmt, 15)
+                update_contato_cell(spreadsheet, cid, "M", dt_indicada)
 
             st.success(f"Interação **{novo_id}** registrada!")
             st.rerun()

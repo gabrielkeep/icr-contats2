@@ -4,6 +4,7 @@ import streamlit as st
 
 from auth import check_password
 from sheets import (
+    add_days,
     connect,
     escape_formula,
     find_next_row,
@@ -113,6 +114,10 @@ with tab1:
                 for campo, valor in valores.items():
                     col_letra = CONTATOS_COLS[campo]
                     write_cell(sheet, next_row, col_letra, valor)
+
+                dt_indicada = add_days(dt_entrada.strftime("%d/%m/%Y"), 15)
+                if dt_indicada:
+                    write_cell(sheet, next_row, "M", dt_indicada)
 
                 st.success(f"Contato **{novo_id}** cadastrado com sucesso!")
                 st.rerun()
@@ -336,6 +341,10 @@ with tab3:
                                 for campo, valor in updates.items():
                                     col_letra = CONTATOS_COLS[campo]
                                     write_cell(sheet, row_num, col_letra, valor)
+
+                                if edit_dt_entrada.strip():
+                                    dt_indicada = add_days(edit_dt_entrada.strip(), 15)
+                                    write_cell(sheet, row_num, "M", dt_indicada)
 
                                 st.success(
                                     f"Contato **{selected_id}** atualizado!"

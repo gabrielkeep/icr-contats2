@@ -9,6 +9,8 @@ from sheets import (
     find_next_row,
     gerar_id_safe,
     get_dropdown_options,
+    lookup_nome_contato,
+    update_contato_cell,
     write_cell,
 )
 from utils import (
@@ -81,6 +83,16 @@ with st.form("form_frequencia", clear_on_submit=True):
             for campo, valor in valores.items():
                 col_letra = FREQUENCIA_COLS[campo]
                 write_cell(sheet, next_row, col_letra, valor)
+
+            cid = parse_option(id_contato)
+            nome = lookup_nome_contato(spreadsheet, cid)
+            write_cell(sheet, next_row, "E", nome)
+
+            if status == "Presente" and cid:
+                update_contato_cell(
+                    spreadsheet, cid, "N",
+                    data_reuniao.strftime("%d/%m/%Y"),
+                )
 
             st.success(f"Registro **{novo_id}** salvo com sucesso!")
             st.rerun()

@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 import pandas as pd
 import streamlit as st
 from google.oauth2.service_account import Credentials
@@ -94,3 +96,38 @@ def get_dropdown_options(sheet_name: str) -> list[str]:
     df = df[valid]
 
     return [f"{r[id_col]} - {r[nome_col]}" for _, r in df.iterrows()]
+
+
+def lookup_nome_contato(spreadsheet, id_contato: str) -> str:
+    if not id_contato:
+        return ""
+    contatos = spreadsheet.worksheet("Contatos")
+    ids = contatos.col_values(1)
+    nomes = contatos.col_values(2)
+    for i, cid in enumerate(ids):
+        if cid == id_contato and i < len(nomes):
+            return nomes[i]
+    return ""
+
+
+def add_days(date_str: str, days: int) -> str:
+    if not date_str:
+        return ""
+    try:
+        dt = datetime.strptime(date_str, "%d/%m/%Y")
+        return (dt + timedelta(days=days)).strftime("%d/%m/%Y")
+    except ValueError:
+        return ""
+
+
+def update_contato_cell(spreadsheet, id_contato: str, col_letter: str, value):
+    if not id_contato or not value:
+        return
+    contatos = spreadsheet.worksheet("Contatos")
+    row = find_row_by_id(contatos, id_contato)
+    if row:
+        contatos.update(
+            f"{col_letter}{row}",
+            [[value]],
+            value_input_option="USER_ENTERED",
+        )
