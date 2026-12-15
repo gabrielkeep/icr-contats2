@@ -5,7 +5,7 @@ from sheets import (
     connect,
     find_next_row,
     find_row_by_id,
-    gerar_id,
+    gerar_id_safe,
     get_sheet_data,
     write_cell,
 )
@@ -48,7 +48,7 @@ with tab1:
             if not secretaria:
                 st.error("Selecione uma secretaria.")
             else:
-                novo_id = gerar_id(sec_sheet, "M")
+                novo_id = gerar_id_safe(sec_sheet, "M")
                 next_row = find_next_row(sec_sheet)
 
                 write_cell(

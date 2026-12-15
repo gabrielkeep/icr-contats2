@@ -5,9 +5,10 @@ import streamlit as st
 from auth import check_password
 from sheets import (
     connect,
+    escape_formula,
     find_next_row,
     find_row_by_id,
-    gerar_id,
+    gerar_id_safe,
     get_dropdown_options,
     get_sheet_data,
     write_cell,
@@ -86,20 +87,20 @@ with tab1:
                     f"Campos obrigatórios não preenchidos: {', '.join(erros)}"
                 )
             else:
-                novo_id = gerar_id(sheet, "C")
+                novo_id = gerar_id_safe(sheet, "C")
                 next_row = find_next_row(sheet)
 
                 valores = {
                     "id": novo_id,
-                    "nome": nome.strip(),
-                    "telefone": telefone.strip(),
+                    "nome": escape_formula(nome.strip()),
+                    "telefone": "'" + telefone.strip(),
                     "nascimento": nascimento.strftime("%d/%m/%Y"),
-                    "bairro": bairro.strip(),
+                    "bairro": escape_formula(bairro.strip()),
                     "regiao": regiao,
-                    "cidade": cidade.strip(),
-                    "profissao_formacao": profissao.strip(),
+                    "cidade": escape_formula(cidade.strip()),
+                    "profissao_formacao": escape_formula(profissao.strip()),
                     "origem_contato": origem,
-                    "observacao": observacao.strip(),
+                    "observacao": escape_formula(observacao.strip()),
                     "dt_entrada": dt_entrada.strftime("%d/%m/%Y"),
                     "id_militante": parse_option(id_militante),
                     "no_grupo": no_grupo,
@@ -314,15 +315,15 @@ with tab3:
                                 )
                             else:
                                 updates = {
-                                    "nome": edit_nome.strip(),
-                                    "telefone": edit_telefone.strip(),
+                                    "nome": escape_formula(edit_nome.strip()),
+                                    "telefone": "'" + edit_telefone.strip(),
                                     "nascimento": edit_nascimento.strip(),
-                                    "bairro": edit_bairro.strip(),
+                                    "bairro": escape_formula(edit_bairro.strip()),
                                     "regiao": edit_regiao,
-                                    "cidade": edit_cidade.strip(),
-                                    "profissao_formacao": edit_profissao.strip(),
+                                    "cidade": escape_formula(edit_cidade.strip()),
+                                    "profissao_formacao": escape_formula(edit_profissao.strip()),
                                     "origem_contato": edit_origem,
-                                    "observacao": edit_observacao.strip(),
+                                    "observacao": escape_formula(edit_observacao.strip()),
                                     "dt_entrada": edit_dt_entrada.strip(),
                                     "id_militante": parse_option(edit_id_militante),
                                     "no_grupo": edit_no_grupo,

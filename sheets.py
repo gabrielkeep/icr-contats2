@@ -55,6 +55,24 @@ def find_row_by_id(sheet, id_value: str) -> int | None:
     return None
 
 
+def escape_formula(value: str) -> str:
+    if not value:
+        return value
+    if value[0] in ("=", "+", "-", "@"):
+        return "'" + value
+    return value
+
+
+def gerar_id_safe(sheet, prefixo: str, max_tentativas: int = 10) -> str:
+    for _ in range(max_tentativas):
+        novo_id = gerar_id(sheet, prefixo)
+        if find_row_by_id(sheet, novo_id) is None:
+            return novo_id
+    raise RuntimeError(
+        f"Não foi possível gerar ID único para prefixo {prefixo}"
+    )
+
+
 def write_cell(sheet, row: int, col_letter: str, value):
     if value:
         sheet.update(

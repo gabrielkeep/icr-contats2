@@ -5,8 +5,9 @@ import streamlit as st
 from auth import check_password
 from sheets import (
     connect,
+    escape_formula,
     find_next_row,
-    gerar_id,
+    gerar_id_safe,
     get_dropdown_options,
     write_cell,
 )
@@ -61,7 +62,7 @@ with st.form("form_frequencia", clear_on_submit=True):
         if erros:
             st.error(f"Campos obrigatórios: {', '.join(erros)}")
         else:
-            novo_id = gerar_id(sheet, "F")
+            novo_id = gerar_id_safe(sheet, "F")
             next_row = find_next_row(sheet)
 
             valores = {
@@ -70,7 +71,7 @@ with st.form("form_frequencia", clear_on_submit=True):
                 "tipo_atividade": tipo_atividade,
                 "id_contato": parse_option(id_contato),
                 "status": status,
-                "observacao_reuniao": observacao.strip(),
+                "observacao_reuniao": escape_formula(observacao.strip()),
             }
 
             for campo, valor in valores.items():
