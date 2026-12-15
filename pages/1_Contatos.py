@@ -22,7 +22,11 @@ from utils import (
     parse_option,
 )
 
+from style import apply_style
+
 st.set_page_config(page_title="Contatos", page_icon="📋")
+
+apply_style()
 
 if not check_password():
     st.stop()

@@ -1,11 +1,14 @@
 import streamlit as st
 from auth import check_password
+from style import apply_style
 
 st.set_page_config(
     page_title="Célula ICR",
     page_icon="✊",
     layout="wide",
 )
+
+apply_style()
 
 if not check_password():
     st.stop()
