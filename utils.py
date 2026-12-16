@@ -50,11 +50,12 @@ RESULTADO = [
 ]
 
 SECRETARIA = [
-    "Secretaria de Organização",
-    "Secretaria de Contatos",
-    "Secretaria de Coleta",
-    "Secretaria de Formação",
-    "Secretaria de Imprensa",
+    "Organização",
+    "Finanças",
+    "Coleta",
+    "Formação",
+    "Imprensa",
+    "Contatos",
 ]
 
 
