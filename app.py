@@ -23,6 +23,6 @@ Use o **menu lateral** (seta no canto superior esquerdo) para navegar entre as s
 | **Contatos** | Cadastro, listagem e edição de contatos |
 | **Frequência** | Registro de presença em reuniões e atividades |
 | **Histórico** | Registro de abordagens e interações |
-| **Militantes / Secretarias** | Cadastro de militantes e vínculo com secretarias |
+| **Secretarias** | Cadastro e gerenciamento de secretarias |
 """)
 st.info("Selecione uma página no menu lateral para começar.")

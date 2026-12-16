@@ -55,7 +55,7 @@ with st.form("form_historico", clear_on_submit=True):
     with col2:
         militante_opts = get_dropdown_options("Secretaria")
         id_militante = st.selectbox(
-            "Militante que fez a abordagem",
+            "Secretaria",
             [""] + militante_opts,
         )
         resultado = st.selectbox("Resultado", [""] + RESULTADO)

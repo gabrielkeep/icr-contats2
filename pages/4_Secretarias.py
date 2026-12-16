@@ -14,10 +14,9 @@ from utils import (
     SECRETARIA_COLS,
     parse_option,
 )
-
 from style import apply_style
 
-st.set_page_config(page_title="Militantes / Secretarias", page_icon="👤")
+st.set_page_config(page_title="Secretarias", page_icon="🏛️")
 
 apply_style()
 
@@ -28,29 +27,29 @@ spreadsheet = connect()
 sec_sheet = spreadsheet.worksheet("Secretaria")
 
 tab1, tab2, tab3 = st.tabs(
-    ["Nova Secretaria", "Listar Militantes", "Editar Militante"]
+    ["Nova Secretaria", "Listar Secretarias", "Editar Secretaria"]
 )
 
 # ============================================================
-# TAB 1 — NOVA SECRETARIA (MILITANTE)
+# TAB 1 — NOVA SECRETARIA
 # ============================================================
 with tab1:
-    st.subheader("Cadastrar Militante / Secretaria")
+    st.subheader("Cadastrar Secretaria")
     st.caption(
-        "Cada militante é vinculado a uma secretaria. O ID (M001, M002...) "
-        "é gerado automaticamente."
+        "Cada secretaria recebe um ID automático (M001, M002...). "
+        "Os contatos são vinculados a uma secretaria no cadastro."
     )
 
     with st.form("form_nova_secretaria", clear_on_submit=True):
-        secretaria = st.selectbox("Secretaria *", [""] + SECRETARIA)
+        nome_secretaria = st.selectbox("Nome da Secretaria *", [""] + SECRETARIA)
 
         submitted = st.form_submit_button(
-            "Salvar Militante", width='stretch'
+            "Salvar Secretaria", width='stretch'
         )
 
         if submitted:
-            if not secretaria:
-                st.error("Selecione uma secretaria.")
+            if not nome_secretaria:
+                st.error("Selecione o nome da secretaria.")
             else:
                 novo_id = gerar_id_safe(sec_sheet, "M")
                 next_row = find_next_row(sec_sheet)
@@ -65,24 +64,22 @@ with tab1:
                     sec_sheet,
                     next_row,
                     SECRETARIA_COLS["secretaria"],
-                    secretaria,
+                    nome_secretaria,
                 )
 
-                st.success(
-                    f"Militante **{novo_id}** cadastrado na **{secretaria}**!"
-                )
+                st.success(f"Secretaria **{novo_id}** — **{nome_secretaria}** cadastrada!")
                 st.rerun()
 
 # ============================================================
-# TAB 2 — LISTAR MILITANTES
+# TAB 2 — LISTAR SECRETARIAS
 # ============================================================
 with tab2:
-    st.subheader("Militantes Cadastrados")
+    st.subheader("Secretarias Cadastradas")
 
     sec_data = get_sheet_data("Secretaria")
 
     if sec_data.empty:
-        st.info("Nenhum militante cadastrado.")
+        st.info("Nenhuma secretaria cadastrada.")
     else:
         id_col = sec_data.columns[0]
         sec_col = sec_data.columns[1] if len(sec_data.columns) > 1 else None
@@ -91,21 +88,21 @@ with tab2:
         sec_data = sec_data[valid]
 
         if sec_data.empty:
-            st.info("Nenhum militante cadastrado.")
+            st.info("Nenhuma secretaria cadastrada.")
         else:
             st.dataframe(sec_data, width='stretch', hide_index=True)
-            st.caption(f"Total: {len(sec_data)} militante(s)")
+            st.caption(f"Total: {len(sec_data)} secretaria(s)")
 
 # ============================================================
-# TAB 3 — EDITAR MILITANTE
+# TAB 3 — EDITAR SECRETARIA
 # ============================================================
 with tab3:
-    st.subheader("Editar Militante")
+    st.subheader("Editar Secretaria")
 
     sec_data = get_sheet_data("Secretaria")
 
     if sec_data.empty:
-        st.info("Nenhum militante cadastrado.")
+        st.info("Nenhuma secretaria cadastrada.")
     else:
         id_col = sec_data.columns[0]
         sec_col = sec_data.columns[1] if len(sec_data.columns) > 1 else id_col
@@ -114,40 +111,39 @@ with tab3:
         sec_data = sec_data[valid]
 
         if sec_data.empty:
-            st.info("Nenhum militante cadastrado.")
+            st.info("Nenhuma secretaria cadastrada.")
         else:
             options = [
                 f"{r[id_col]} - {r[sec_col]}" for _, r in sec_data.iterrows()
             ]
             selected = st.selectbox(
-                "Selecionar Militante",
+                "Selecionar Secretaria",
                 [""] + options,
-                key="edit_militante_select",
+                key="edit_secretaria_select",
             )
 
             if selected:
                 selected_id = parse_option(selected)
 
-                mil_row = sec_data[sec_data[id_col] == selected_id]
+                sec_row = sec_data[sec_data[id_col] == selected_id]
                 secretaria_atual = (
-                    mil_row.iloc[0][sec_col]
-                    if not mil_row.empty and sec_col
+                    sec_row.iloc[0][sec_col]
+                    if not sec_row.empty and sec_col
                     else ""
                 )
 
-                with st.form("form_editar_militante"):
+                with st.form("form_editar_secretaria"):
                     sec_index = 0
                     if secretaria_atual and secretaria_atual in SECRETARIA:
                         sec_index = ([""] + SECRETARIA).index(secretaria_atual)
                     else:
-                        # Valor atual fora da lista padrão: inclui dinamicamente
                         opcoes = [""] + list(SECRETARIA)
                         if secretaria_atual and secretaria_atual not in opcoes:
                             opcoes.append(secretaria_atual)
                         sec_index = opcoes.index(secretaria_atual) if secretaria_atual else 0
 
                     edit_secretaria = st.selectbox(
-                        "Secretaria",
+                        "Nome da Secretaria",
                         [""] + SECRETARIA,
                         index=sec_index,
                     )
@@ -158,7 +154,7 @@ with tab3:
 
                     if submitted_edit:
                         if not edit_secretaria:
-                            st.error("Selecione uma secretaria.")
+                            st.error("Selecione o nome da secretaria.")
                         else:
                             sec_row_num = find_row_by_id(
                                 sec_sheet, selected_id
@@ -173,6 +169,6 @@ with tab3:
                                 )
 
                             st.success(
-                                f"Militante **{selected_id}** atualizado!"
+                                f"Secretaria **{selected_id}** atualizada!"
                             )
                             st.rerun()

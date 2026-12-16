@@ -70,7 +70,7 @@ with tab1:
 
         militante_opts = get_dropdown_options("Secretaria")
         id_militante = st.selectbox(
-            "Militante Responsável",
+            "Secretaria",
             [""] + militante_opts,
         )
 
@@ -285,7 +285,7 @@ with tab3:
                                         mid_current = m
                                         break
                             edit_id_militante = st.selectbox(
-                                "Militante Responsável",
+                                "Secretaria",
                                 [""] + militante_opts,
                                 index=([""] + militante_opts).index(mid_current)
                                 if mid_current in militante_opts
